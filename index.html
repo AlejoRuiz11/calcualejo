@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ALEJICALCULATOR SYSTEMS — AlejiCalculator™</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+ 
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --cyan: #00f5ff;
+      --pink: #ff00cc;
+      --purple: #7b00ff;
+      --dark: #030610;
+      --panel: rgba(5, 15, 40, 0.85);
+      --glow-cyan: 0 0 8px #00f5ff, 0 0 20px #00f5ff44, 0 0 40px #00f5ff22;
+      --glow-pink: 0 0 8px #ff00cc, 0 0 20px #ff00cc44, 0 0 40px #ff00cc22;
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--dark);
+      font-family: 'Orbitron', monospace;
+      overflow-x: hidden;
+      color: white;
+    }
+ 
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      animation: gridMove 20s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes gridMove { to { transform: translateY(40px); } }
+ 
+    /* Particles */
+    .particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .particle {
+      position: absolute; width: 2px; height: 2px; border-radius: 50%;
+      background: var(--cyan); animation: floatUp linear infinite; opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.8; }
+      100% { transform: translateY(-10vh); opacity: 0; }
+    }
+ 
+    .scanner {
+      position: fixed; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      animation: scan 8s ease-in-out infinite; opacity: 0.4; z-index: 999;
+    }
+    @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+ 
+    /* ───── NAV ───── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(3,6,16,0.8);
+      border-bottom: 1px solid rgba(0,245,255,0.1);
+      backdrop-filter: blur(20px);
+    }
+    .logo {
+      font-size: 18px; font-weight: 900; letter-spacing: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links { display: flex; gap: 36px; }
+    .nav-links a {
+      font-size: 9px; letter-spacing: 3px; color: rgba(0,245,255,0.5);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); text-shadow: var(--glow-cyan); }
+    .nav-badge {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px; letter-spacing: 2px; color: var(--pink);
+      border: 1px solid rgba(255,0,204,0.3); padding: 6px 14px; border-radius: 4px;
+    }
+ 
+    /* ───── SECTIONS ───── */
+    section { position: relative; z-index: 1; }
+ 
+    /* ───── HERO ───── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 120px 40px 80px;
+      text-align: center;
+    }
+    .hero-eyebrow {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px; letter-spacing: 5px; color: rgba(0,245,255,0.4);
+      margin-bottom: 24px;
+    }
+    .hero-title {
+      font-size: clamp(40px, 8vw, 90px); font-weight: 900;
+      line-height: 1.05; letter-spacing: 4px;
+      background: linear-gradient(135deg, #fff 0%, var(--cyan) 50%, var(--pink) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 30px rgba(0,245,255,0.3));
+      margin-bottom: 28px;
+    }
+    .hero-sub {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 14px; color: rgba(255,255,255,0.4);
+      letter-spacing: 2px; max-width: 560px; line-height: 1.8;
+      margin-bottom: 50px;
+    }
+    .hero-buttons { display: flex; gap: 16px; }
+    .btn-primary {
+      padding: 14px 36px; border-radius: 8px;
+      background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(255,0,204,0.15));
+      border: 1px solid var(--cyan); color: var(--cyan);
+      font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 4px;
+      cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block;
+    }
+    .btn-primary:hover { box-shadow: var(--glow-cyan); transform: translateY(-2px); }
+    .btn-ghost {
+      padding: 14px 36px; border-radius: 8px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.4); font-family: 'Orbitron', monospace;
+      font-size: 10px; letter-spacing: 4px; cursor: pointer; transition: all 0.3s;
+      text-decoration: none; display: inline-block;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.3); color: white; }
+ 
+    /* Stats strip */
+    .stats-strip {
+      width: 100%; max-width: 900px; margin: 60px auto 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid rgba(0,245,255,0.12); border-radius: 12px;
+      background: rgba(5,15,40,0.6); backdrop-filter: blur(10px); overflow: hidden;
+    }
+    .stat-item {
+      padding: 28px 20px; text-align: center;
+      border-right: 1px solid rgba(0,245,255,0.1);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-size: 28px; font-weight: 900;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 6px;
+    }
+    .stat-lbl {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.3);
+    }
+ 
+    /* ───── SECTION HEADER ───── */
+    .sec-header { text-align: center; padding: 100px 40px 60px; }
+    .sec-tag {
+      font-family: 'Share Tech Mono', monospace; font-size: 10px;
+      letter-spacing: 4px; color: var(--pink); margin-bottom: 16px;
+    }
+    .sec-title {
+      font-size: clamp(24px, 4vw, 42px); font-weight: 900; letter-spacing: 3px;
+      color: white; margin-bottom: 16px;
+    }
+    .sec-sub {
+      font-family: 'Share Tech Mono', monospace; font-size: 12px;
+      color: rgba(255,255,255,0.3); letter-spacing: 2px; max-width: 500px; margin: 0 auto;
+      line-height: 1.8;
+    }
+ 
+    /* ───── CAROUSEL ───── */
+    .carousel-section { padding: 0 0 100px; }
+    .carousel-wrap { position: relative; max-width: 1100px; margin: 0 auto; padding: 0 40px; }
+ 
+    .carousel-track-outer { overflow: hidden; border-radius: 16px; }
+    .carousel-track {
+      display: flex; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .carousel-slide {
+      min-width: 100%; padding: 4px;
+    }
+    .slide-inner {
+      background: var(--panel); border: 1px solid rgba(0,245,255,0.15);
+      border-radius: 14px; padding: 52px 60px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0 60px rgba(0,245,255,0.05), 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .slide-icon {
+      font-size: 64px; margin-bottom: 20px; filter: drop-shadow(0 0 16px rgba(0,245,255,0.5));
+    }
+    .slide-tag {
+      font-family: 'Share Tech Mono', monospace; font-size: 10px;
+      letter-spacing: 4px; color: var(--cyan); margin-bottom: 12px;
+    }
+    .slide-title {
+      font-size: 26px; font-weight: 900; letter-spacing: 2px; margin-bottom: 16px;
+      background: linear-gradient(90deg, white, var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .slide-desc {
+      font-family: 'Share Tech Mono', monospace; font-size: 12px;
+      color: rgba(255,255,255,0.45); line-height: 1.9; letter-spacing: 1px;
+    }
+    .slide-visual {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .slide-bar-label {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;
+    }
+    .slide-bar-label span:first-child {
+      font-family: 'Share Tech Mono', monospace; font-size: 9px;
+      letter-spacing: 2px; color: rgba(255,255,255,0.4);
+    }
+    .slide-bar-label span:last-child {
+      font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--cyan);
+    }
+    .slide-bar {
+      height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden;
+    }
+    .slide-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      box-shadow: 0 0 8px rgba(0,245,255,0.5);
+      transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    }
+ 
+    /* carousel nav */
+    .carousel-nav {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; margin-top: 36px;
+    }
+    .carousel-arrow {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 1px solid rgba(0,245,255,0.25);
+      background: rgba(5,15,40,0.8); color: var(--cyan);
+      font-size: 16px; cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .carousel-arrow:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); }
+    .carousel-dots { display: flex; gap: 8px; }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(0,245,255,0.2); cursor: pointer; transition: all 0.3s;
+    }
+    .dot.active {
+      width: 24px; border-radius: 3px;
+      background: var(--cyan); box-shadow: var(--glow-cyan);
+    }
+ 
+    /* ───── FEATURES GRID ───── */
+    .features-section { padding: 0 40px 100px; }
+    .features-grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    }
+    .feat-card {
+      background: var(--panel); border: 1px solid rgba(0,245,255,0.1);
+      border-radius: 12px; padding: 36px 32px;
+      transition: all 0.3s; backdrop-filter: blur(10px);
+      position: relative; overflow: hidden;
+    }
+    .feat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feat-card:hover { border-color: rgba(0,245,255,0.3); transform: translateY(-4px); }
+    .feat-card:hover::before { opacity: 1; }
+    .feat-icon { font-size: 32px; margin-bottom: 18px; }
+    .feat-title {
+      font-size: 13px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; color: white;
+    }
+    .feat-desc {
+      font-family: 'Share Tech Mono', monospace; font-size: 11px;
+      color: rgba(255,255,255,0.35); line-height: 1.8; letter-spacing: 1px;
+    }
+ 
+    /* ───── TIMELINE ───── */
+    .timeline-section { padding: 0 40px 100px; }
+    .timeline-wrap { max-width: 700px; margin: 0 auto; position: relative; }
+    .timeline-wrap::before {
+      content: ''; position: absolute; left: 20px; top: 0; bottom: 0; width: 1px;
+      background: linear-gradient(to bottom, var(--cyan), var(--pink), transparent);
+      opacity: 0.3;
+    }
+    .tl-item { display: flex; gap: 32px; margin-bottom: 44px; position: relative; }
+    .tl-dot {
+      width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+      border: 1px solid rgba(0,245,255,0.4);
+      background: rgba(5,15,40,0.9);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Share Tech Mono', monospace; font-size: 9px;
+      color: var(--cyan); letter-spacing: 0; z-index: 1;
+    }
+    .tl-content { padding-top: 8px; }
+    .tl-year {
+      font-family: 'Share Tech Mono', monospace; font-size: 10px;
+      color: var(--pink); letter-spacing: 3px; margin-bottom: 6px;
+    }
+    .tl-ttl { font-size: 14px; font-weight: 700; letter-spacing: 2px; margin-bottom: 8px; }
+    .tl-desc {
+      font-family: 'Share Tech Mono', monospace; font-size: 11px;
+      color: rgba(255,255,255,0.35); line-height: 1.8; letter-spacing: 1px;
+    }
+ 
+    /* ───── CALCULATOR ───── */
+    .calc-section {
+      padding: 0 40px 100px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .card {
+      position: relative; background: var(--panel);
+      border: 1px solid rgba(0,245,255,0.25); border-radius: 16px;
+      padding: 48px 52px 44px; width: 100%; max-width: 520px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0 0 1px rgba(0,245,255,0.1), 0 0 60px rgba(0,245,255,0.08),
+        0 30px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+    .card::before, .card::after {
+      content: ''; position: absolute; width: 20px; height: 20px;
+      border-color: var(--cyan); border-style: solid; opacity: 0.8;
+    }
+    .card::before { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+    .card::after  { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+    .corner-tr, .corner-bl {
+      position: absolute; width: 20px; height: 20px;
+      border-color: var(--pink); border-style: solid; opacity: 0.6;
+    }
+    .corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+    .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+    .c-header { text-align: center; margin-bottom: 36px; }
+    .badge {
+      display: inline-block; font-family: 'Share Tech Mono', monospace;
+      font-size: 10px; letter-spacing: 4px; color: var(--cyan); opacity: 0.6; margin-bottom: 8px;
+    }
+    .c-title {
+      font-size: 28px; font-weight: 900; letter-spacing: 6px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 0 12px rgba(0,245,255,0.5));
+    }
+    .c-subtitle {
+      font-family: 'Share Tech Mono', monospace; font-size: 10px;
+      color: rgba(0,245,255,0.35); letter-spacing: 3px; margin-top: 6px;
+    }
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--pink), transparent);
+      margin-bottom: 36px; opacity: 0.4;
+    }
+    .input-row { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .input-wrap { position: relative; flex: 1; }
+    .input-wrap label {
+      display: block; font-size: 9px; letter-spacing: 3px;
+      color: rgba(0,245,255,0.5); margin-bottom: 8px;
+    }
+    .futuristic-input {
+      width: 100%; background: rgba(0,245,255,0.04);
+      border: 1px solid rgba(0,245,255,0.2); border-radius: 8px;
+      padding: 14px 18px; color: var(--cyan);
+      font-family: 'Share Tech Mono', monospace; font-size: 22px;
+      text-align: center; letter-spacing: 2px; outline: none; transition: all 0.3s;
+      caret-color: var(--pink);
+    }
+    .futuristic-input::placeholder { color: rgba(0,245,255,0.15); font-size: 14px; }
+    .futuristic-input:focus {
+      border-color: var(--cyan); background: rgba(0,245,255,0.07);
+      box-shadow: var(--glow-cyan), inset 0 0 20px rgba(0,245,255,0.05);
+    }
+    .plus-symbol { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; margin-top: 22px; }
+    .plus-icon {
+      font-size: 26px; font-weight: 900; color: var(--pink);
+      text-shadow: var(--glow-pink); animation: pulse 2s ease-in-out infinite; line-height: 1;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; text-shadow: var(--glow-pink); } 50% { opacity:.5; text-shadow:none; } }
+    .equals-btn {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, rgba(0,245,255,0.08), rgba(255,0,204,0.08));
+      border: 1px solid rgba(0,245,255,0.3); border-radius: 10px; color: white;
+      font-family: 'Orbitron', monospace; font-size: 13px; font-weight: 700;
+      letter-spacing: 5px; cursor: pointer; transition: all 0.25s; position: relative;
+      overflow: hidden; margin-bottom: 28px;
+    }
+    .equals-btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(255,0,204,0.15));
+      opacity: 0; transition: opacity 0.25s;
+    }
+    .equals-btn:hover::before { opacity: 1; }
+    .equals-btn:hover { border-color: var(--cyan); box-shadow: var(--glow-cyan); transform: translateY(-1px); }
+    .result-label { font-size: 9px; letter-spacing: 3px; color: rgba(255,0,204,0.5); margin-bottom: 10px; text-align: center; }
+    .result-display {
+      background: rgba(255,0,204,0.04); border: 1px solid rgba(255,0,204,0.2);
+      border-radius: 10px; padding: 18px 24px; min-height: 68px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    .result-display::before {
+      content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,0,204,0.06), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer { 0% { left: -100%; } 100% { left: 200%; } }
+    .result-value {
+      font-family: 'Share Tech Mono', monospace; font-size: 32px;
+      color: var(--pink); text-shadow: var(--glow-pink); letter-spacing: 4px;
+      transition: all 0.3s; word-break: break-all; text-align: center;
+    }
+    .result-value.empty { font-size: 14px; color: rgba(255,0,204,0.2); letter-spacing: 2px; text-shadow: none; }
+    .status-bar {
+      margin-top: 28px; display: flex; justify-content: space-between; align-items: center;
+      padding-top: 16px; border-top: 1px solid rgba(0,245,255,0.08);
+    }
+    .status-item { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: rgba(0,245,255,0.25); letter-spacing: 2px; }
+    .status-dot {
+      display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+      background: var(--cyan); margin-right: 5px; box-shadow: var(--glow-cyan);
+      animation: blink 1.5s step-end infinite;
+    }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+    @keyframes pop { 0% { transform:scale(.85); opacity:0; } 60% { transform:scale(1.05); } 100% { transform:scale(1); opacity:1; } }
+    .result-value.pop { animation: pop 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+ 
+    /* ───── FOOTER ───── */
+    footer {
+      border-top: 1px solid rgba(0,245,255,0.08);
+      padding: 48px 60px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .footer-logo { font-size: 14px; font-weight: 900; letter-spacing: 5px;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .footer-copy {
+      font-family: 'Share Tech Mono', monospace; font-size: 9px;
+      letter-spacing: 2px; color: rgba(255,255,255,0.2);
+    }
+    .footer-status { display: flex; align-items: center; gap: 8px;
+      font-family: 'Share Tech Mono', monospace; font-size: 9px;
+      color: rgba(0,245,255,0.3); letter-spacing: 2px;
+    }
+  </style>
+</head>
+<body>
+ 
+  <div class="particles" id="particles"></div>
+  <div class="scanner"></div>
+ 
+  <!-- NAV -->
+  <nav>
+    <div class="logo">ALEJICALCULATOR</div>
+    <div class="nav-links">
+      <a href="#about">ABOUT</a>
+      <a href="#products">PRODUCTS</a>
+      <a href="#history">HISTORY</a>
+      <a href="#calc">ALEJICALCULATOR™</a>
+    </div>
+    <div class="nav-badge">// TOTALLY ONLINE //</div>
+  </nav>
+ 
+  <!-- HERO -->
+  <section class="hero" id="about">
+    <div class="hero-eyebrow">// ALEJICALCULATOR SYSTEMS — QUANTUM STRING DIVISION //</div>
+    <h1 class="hero-title">BEST CALCULATOR<br/>EVER CREATED</h1>
+    <p class="hero-sub">
+      After 6 years of research, $420M in funding, and 214 orbital satellites,
+      we built a tool that joins two text fields. You're welcome, humanity.
+    </p>
+    <div class="hero-buttons">
+      <a href="#calc" class="btn-primary">[ WITNESS GREATNESS ]</a>
+      <a href="#products" class="btn-ghost">LEARN WHY IT'S WORTH IT</a>
+    </div>
+ 
+    <div class="stats-strip">
+      <div class="stat-item">
+        <div class="stat-num">9.4B</div>
+        <div class="stat-lbl">SATELLITES USED TO CONCAT</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">0.2ms</div>
+        <div class="stat-lbl">TO DO WHAT JS DOES IN 0ms</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">$420M</div>
+        <div class="stat-lbl">SPENT ON THE "+" BUTTON</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">1+1</div>
+        <div class="stat-lbl">STILL EQUALS 11 HERE</div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- CAROUSEL -->
+  <section class="carousel-section" id="products">
+    <div class="sec-header">
+      <div class="sec-tag">// PRODUCT SUITE //</div>
+      <div class="sec-title">THE INFRASTRUCTURE</div>
+      <div class="sec-sub">All of this exists exclusively to put two strings next to each other. We are very proud.</div>
+    </div>
+ 
+    <div class="carousel-wrap">
+      <div class="carousel-track-outer">
+        <div class="carousel-track" id="track">
+ 
+          <!-- Slide 1 -->
+          <div class="carousel-slide">
+            <div class="slide-inner">
+              <div>
+                <div class="slide-icon">⚡</div>
+                <div class="slide-tag">// MODULE 01 //</div>
+                <div class="slide-title">QUANTUM CORE ENGINE</div>
+                <div class="slide-desc">
+                  9.4 billion qubits of raw processing power. Deployed across 3 data centers
+                  and 2 submarine cables. Used exclusively to run the JavaScript expression
+                  <strong style="color:var(--cyan)">a + b</strong>. We don't see the problem.
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div>
+                  <div class="slide-bar-label"><span>THROUGHPUT</span><span>94%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:94%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>EFFICIENCY</span><span>88%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:88%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>COHERENCE</span><span>97%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:97%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>STABILITY</span><span>99%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:99%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Slide 2 -->
+          <div class="carousel-slide">
+            <div class="slide-inner">
+              <div>
+                <div class="slide-icon">🛰️</div>
+                <div class="slide-tag">// MODULE 02 //</div>
+                <div class="slide-title">ORBITAL MESH NETWORK</div>
+                <div class="slide-desc">
+                  214 satellites orbiting Earth at 550km altitude. Each one synchronized
+                  to atomic clocks. All of them dedicated to making sure your "1" and your "1"
+                  arrive in the correct order so the result is "11" and not "11". Critical work.
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div>
+                  <div class="slide-bar-label"><span>COVERAGE</span><span>100%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>SYNC ACCURACY</span><span>99.9%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:99%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>BANDWIDTH</span><span>82%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:82%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>REDUNDANCY</span><span>96%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:96%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Slide 3 -->
+          <div class="carousel-slide">
+            <div class="slide-inner">
+              <div>
+                <div class="slide-icon">🧠</div>
+                <div class="slide-tag">// MODULE 03 //</div>
+                <div class="slide-title">NEURAL INFERENCE GRID</div>
+                <div class="slide-desc">
+                  A 40-billion parameter AI model trained for 18 months on 600TB of data.
+                  Its only task: deciding whether the user's input counts as "empty" before
+                  concatenating. It has a 99.98% accuracy rate. The 0.02% are edge cases
+                  we don't talk about.
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div>
+                  <div class="slide-bar-label"><span>INFERENCE SPEED</span><span>91%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:91%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>ACCURACY</span><span>98%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:98%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>ADAPTABILITY</span><span>85%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:85%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>UPTIME</span><span>99.99%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:99%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Slide 4 -->
+          <div class="carousel-slide">
+            <div class="slide-inner">
+              <div>
+                <div class="slide-icon">🔐</div>
+                <div class="slide-tag">// MODULE 04 //</div>
+                <div class="slide-title">CRYPTOVAULT PROTOCOL</div>
+                <div class="slide-desc">
+                  Military-grade encryption protecting your concatenated strings in transit.
+                  Because nobody — absolutely nobody — should intercept the fact that you
+                  typed "hello" and "world" and got "helloworld". That's classified.
+                  State secret. Eyes only.
+                </div>
+              </div>
+              <div class="slide-visual">
+                <div>
+                  <div class="slide-bar-label"><span>ENCRYPTION</span><span>100%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>KEY STRENGTH</span><span>100%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:100%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>AUDIT COVERAGE</span><span>93%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:93%"></div></div>
+                </div>
+                <div>
+                  <div class="slide-bar-label"><span>BREACH HISTORY</span><span>0%</span></div>
+                  <div class="slide-bar"><div class="slide-bar-fill" style="width:2%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+        </div><!-- /track -->
+      </div>
+ 
+      <div class="carousel-nav">
+        <button class="carousel-arrow" id="prev">&#8592;</button>
+        <div class="carousel-dots" id="dots"></div>
+        <button class="carousel-arrow" id="next">&#8594;</button>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- FEATURES GRID -->
+  <section class="features-section">
+    <div class="sec-header">
+      <div class="sec-tag">// CAPABILITIES //</div>
+      <div class="sec-title">WHY ALEJICALCULATOR™</div>
+      <div class="sec-sub">You could use Python's + operator. You could open Notepad. You won't, though, will you.</div>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card">
+        <div class="feat-icon">🌐</div>
+        <div class="feat-title">PLANETARY SCALE</div>
+        <div class="feat-desc">Engineered to handle up to 9.4 billion concatenations per second. Current all-time record: 3. Two of those were us testing it.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">⚙️</div>
+        <div class="feat-title">SELF-HEALING INFRA</div>
+        <div class="feat-desc">If the system goes down, it automatically reboots and resumes doing nothing useful at maximum efficiency within 0.2 milliseconds.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🧬</div>
+        <div class="feat-title">ADAPTIVE LOGIC</div>
+        <div class="feat-desc">Our AI dynamically detects whether you typed a number or a letter and proceeds to not care either way. Truly intelligent design.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🔋</div>
+        <div class="feat-title">ZERO EMISSIONS</div>
+        <div class="feat-desc">214 satellites and 3 data centers running on clean energy, all to power an operation your calculator watch could do in 1975.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🛡️</div>
+        <div class="feat-title">ENTERPRISE SECURITY</div>
+        <div class="feat-desc">We protect your concatenated output with the same encryption used by the NSA. Because "hello" + "world" deserves that level of respect.</div>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">📡</div>
+        <div class="feat-title">NO SUBTRACTION</div>
+        <div class="feat-desc">We deliberately removed all other mathematical operations to maintain focus. Our roadmap for Q3 2027 includes a subtraction button. Maybe.</div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- TIMELINE -->
+  <section class="timeline-section" id="history">
+    <div class="sec-header">
+      <div class="sec-tag">// COMPANY HISTORY //</div>
+      <div class="sec-title">HOW WE GOT HERE</div>
+      <div class="sec-sub">A cautionary tale about what happens when engineers have too much funding and not enough product requirements.</div>
+    </div>
+    <div class="timeline-wrap">
+      <div class="tl-item">
+        <div class="tl-dot">20</div>
+        <div class="tl-content">
+          <div class="tl-year">// 2020 //</div>
+          <div class="tl-ttl">THE IDEA STRIKES</div>
+          <div class="tl-desc">Founder Alejo Ruiz, frustrated that existing calculators "actually added numbers like some kind of nerd", writes the first line of AlejiCalculator on a napkin. The napkin read: a + b. The vision was clear.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">21</div>
+        <div class="tl-content">
+          <div class="tl-year">// 2021 //</div>
+          <div class="tl-ttl">$80K SEED ROUND</div>
+          <div class="tl-desc">Investors hear the pitch: "What if a calculator didn't calculate?" A room of VCs stare in silence for 4 minutes. Then someone says "genius." $80K wired immediately. 47 patents filed for the concept of not doing math.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">22</div>
+        <div class="tl-content">
+          <div class="tl-year">// 2022 //</div>
+          <div class="tl-ttl">SERIES A — $420M</div>
+          <div class="tl-desc">Someone at the Series A meeting asked "but what does it actually do?" and was asked to leave. Largest Series A in LATAM history. 340 engineers hired to maintain two text fields and a button.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">24</div>
+        <div class="tl-content">
+          <div class="tl-year">// 2024 //</div>
+          <div class="tl-ttl">ALEJICALCULATOR™ GOES LIVE</div>
+          <div class="tl-desc">After 4 years of development, the product launches. TIME Magazine calls it "an affront to mathematics." Forbes calls it "a bold reimagining of arithmetic." Alejo frames the Forbes one.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot">26</div>
+        <div class="tl-content">
+          <div class="tl-year">// 2026 //</div>
+          <div class="tl-ttl">YOU ARE HERE. USING THIS.</div>
+          <div class="tl-desc">214 satellites. $420M spent. 340 engineers. And you just typed two numbers and got them glued together. We hope you're happy. We certainly are.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- CALCULATOR -->
+  <section class="calc-section" id="calc">
+    <div class="sec-header" style="padding-top:0">
+      <div class="sec-tag">// FLAGSHIP PRODUCT //</div>
+      <div class="sec-title">ALEJICALCULATOR™</div>
+      <div class="sec-sub">Six years. $420 million. 214 satellites. Two text boxes. One button. Zero actual math. You deserve this.</div>
+    </div>
+    <div class="card">
+      <div class="corner-tr"></div>
+      <div class="corner-bl"></div>
+      <div class="c-header">
+        <div class="badge">// QUANTUM SYSTEMS v9.0 //</div>
+        <div class="c-title">ALEJI™</div>
+        <div class="c-subtitle">ADVANCED STRING CONCATENATION MODULE</div>
+      </div>
+      <div class="divider"></div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <label>INPUT_A</label>
+          <input class="futuristic-input" id="inputA" type="text" placeholder="0" maxlength="12" />
+        </div>
+        <div class="plus-symbol">
+          <div class="plus-icon">+</div>
+        </div>
+        <div class="input-wrap">
+          <label>INPUT_B</label>
+          <input class="futuristic-input" id="inputB" type="text" placeholder="0" maxlength="12" />
+        </div>
+      </div>
+      <button class="equals-btn" onclick="calculate()">[ SOLVE ]</button>
+      <div class="result-label">OUTPUT_RESULT</div>
+      <div class="result-display">
+        <div class="result-value empty" id="result">AWAITING INPUT</div>
+      </div>
+      <div class="status-bar">
+        <div class="status-item"><span class="status-dot"></span>ONLINE</div>
+        <div class="status-item">MATH: DISABLED</div>
+        <div class="status-item">STRINGS: NOMINAL</div>
+      </div>
+    </div>
+  </section>
+ 
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">ALEJICALCULATOR</div>
+    <div class="footer-copy">© 2026 ALEJICALCULATOR SYSTEMS — NO ACTUAL MATH WAS PERFORMED IN THE MAKING OF THIS PRODUCT</div>
+    <div class="footer-status"><span class="status-dot"></span>ADDITION: OFFLINE</div>
+  </footer>
+ 
+  <script>
+    // Particles
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.cssText = `left:${Math.random()*100}%;animation-duration:${6+Math.random()*12}s;animation-delay:${Math.random()*10}s;background:${Math.random()>.5?'#00f5ff':'#ff00cc'};width:${1+Math.random()*2}px;height:${1+Math.random()*2}px;`;
+      container.appendChild(p);
+    }
+ 
+    // Carousel
+    const track = document.getElementById('track');
+    const dotsContainer = document.getElementById('dots');
+    const slides = track.querySelectorAll('.carousel-slide');
+    let current = 0;
+    const total = slides.length;
+ 
+    // Build dots
+    for (let i = 0; i < total; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i===0?' active':'');
+      d.addEventListener('click', () => goTo(i));
+      dotsContainer.appendChild(d);
+    }
+ 
+    function goTo(n) {
+      current = (n + total) % total;
+      track.style.transform = `translateX(-${current * 100}%)`;
+      dotsContainer.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i===current));
+    }
+ 
+    document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+    document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+ 
+    // Auto-advance
+    setInterval(() => goTo(current + 1), 5000);
+ 
+    // Keyboard
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') goTo(current - 1);
+      if (e.key === 'ArrowRight') goTo(current + 1);
+    });
+ 
+    // Calculator
+    document.getElementById('inputA').addEventListener('keydown', e => { if(e.key==='Enter') calculate(); });
+    document.getElementById('inputB').addEventListener('keydown', e => { if(e.key==='Enter') calculate(); });
+ 
+    function calculate() {
+      const a = document.getElementById('inputA').value;
+      const b = document.getElementById('inputB').value;
+      const result = document.getElementById('result');
+      if (a === '' && b === '') {
+        result.className = 'result-value empty';
+        result.textContent = 'AWAITING INPUT';
+        return;
+      }
+      result.className = 'result-value pop';
+      result.textContent = a + b;
+      void result.offsetWidth;
+    }
+  </script>
+</body>
+</html>
